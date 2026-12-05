@@ -1,3 +1,6 @@
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-red)](https://southwest-email-engagement-prediction.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.11-blue)](https://www.python.org/)
+
 # Southwest Email Campaign Success Prediction
 
 A local machine-learning case study using synthetic data. This is not actual
