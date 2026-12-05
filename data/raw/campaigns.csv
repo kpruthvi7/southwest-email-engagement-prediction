@@ -1,0 +1,51 @@
+campaign_id,campaign_name,campaign_type,email_category,target_segment
+501,SW_Campaign_001,Promotional,Rewards,New Customers
+502,SW_Campaign_002,Newsletter,Rewards,Frequent Flyers
+503,SW_Campaign_003,Newsletter,Travel Updates,Rapid Rewards Members
+504,SW_Campaign_004,Promotional,Flight Offers,New Customers
+505,SW_Campaign_005,Newsletter,New Routes,Occasional Travelers
+506,SW_Campaign_006,Newsletter,New Routes,Frequent Flyers
+507,SW_Campaign_007,Promotional,New Routes,Rapid Rewards Members
+508,SW_Campaign_008,Newsletter,Rewards,Occasional Travelers
+509,SW_Campaign_009,Newsletter,New Routes,Occasional Travelers
+510,SW_Campaign_010,Promotional,New Routes,Occasional Travelers
+511,SW_Campaign_011,Newsletter,Travel Updates,All Customers
+512,SW_Campaign_012,Seasonal,Rewards,All Customers
+513,SW_Campaign_013,Promotional,New Routes,All Customers
+514,SW_Campaign_014,Promotional,New Routes,New Customers
+515,SW_Campaign_015,Promotional,Rewards,Rapid Rewards Members
+516,SW_Campaign_016,Promotional,New Routes,Rapid Rewards Members
+517,SW_Campaign_017,Promotional,New Routes,Frequent Flyers
+518,SW_Campaign_018,Promotional,Rewards,Rapid Rewards Members
+519,SW_Campaign_019,Seasonal,Rewards,All Customers
+520,SW_Campaign_020,Promotional,New Routes,Occasional Travelers
+521,SW_Campaign_021,Promotional,Rewards,New Customers
+522,SW_Campaign_022,Newsletter,New Routes,All Customers
+523,SW_Campaign_023,Newsletter,Rewards,Rapid Rewards Members
+524,SW_Campaign_024,Promotional,New Routes,Frequent Flyers
+525,SW_Campaign_025,Promotional,Flight Offers,Rapid Rewards Members
+526,SW_Campaign_026,Promotional,Rewards,Occasional Travelers
+527,SW_Campaign_027,Promotional,New Routes,All Customers
+528,SW_Campaign_028,Newsletter,New Routes,New Customers
+529,SW_Campaign_029,Promotional,New Routes,Occasional Travelers
+530,SW_Campaign_030,Newsletter,Rewards,Occasional Travelers
+531,SW_Campaign_031,Seasonal,New Routes,Frequent Flyers
+532,SW_Campaign_032,Promotional,New Routes,Frequent Flyers
+533,SW_Campaign_033,Newsletter,Rewards,All Customers
+534,SW_Campaign_034,Promotional,New Routes,New Customers
+535,SW_Campaign_035,Newsletter,New Routes,Frequent Flyers
+536,SW_Campaign_036,Newsletter,Travel Updates,Rapid Rewards Members
+537,SW_Campaign_037,Promotional,Rewards,Rapid Rewards Members
+538,SW_Campaign_038,Promotional,Flight Offers,Occasional Travelers
+539,SW_Campaign_039,Promotional,Rewards,Frequent Flyers
+540,SW_Campaign_040,Promotional,New Routes,Occasional Travelers
+541,SW_Campaign_041,Promotional,Flight Offers,Frequent Flyers
+542,SW_Campaign_042,Newsletter,Rewards,New Customers
+543,SW_Campaign_043,Promotional,Rewards,Occasional Travelers
+544,SW_Campaign_044,Seasonal,New Routes,New Customers
+545,SW_Campaign_045,Newsletter,Travel Updates,All Customers
+546,SW_Campaign_046,Newsletter,Rewards,Occasional Travelers
+547,SW_Campaign_047,Newsletter,Rewards,Occasional Travelers
+548,SW_Campaign_048,Newsletter,Rewards,New Customers
+549,SW_Campaign_049,Seasonal,Travel Updates,Frequent Flyers
+550,SW_Campaign_050,Newsletter,New Routes,Rapid Rewards Members

@@ -1,0 +1,16 @@
+column,lower_IQR_bound,upper_IQR_bound,potential_outlier_count
+age,6.0,78.0,937
+total_flights,-6.0,18.0,48
+total_spend,-1016.1450000000001,3224.455,5402
+average_ticket_value,9.31000000000003,368.03,8918
+days_since_last_flight,-559.5,1644.5,0
+previous_emails_sent,11.5,39.5,1553
+previous_promotional_emails_sent,7.0,31.0,787
+previous_ticket_booked_mails_sent,-3.5,16.5,418
+previous_emails_opened,-10.5,25.5,594
+previous_emails_clicked,-4.5,7.5,3560
+avg_time_spent_on_website,-6.540000000000001,10.900000000000002,2873
+days_since_last_open,-90.0,270.0,0
+days_since_last_click,-120.0,360.0,0
+campaigns_received_30d,-2.5,9.5,606
+campaigns_received_90d,3.0,19.0,1895
