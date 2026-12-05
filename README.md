@@ -68,3 +68,21 @@ training and test sets.
 - Campaign send timestamps are not part of the supplied schema.
 - The model is a demonstration and should not be used for real campaign
   decisions without real data, time-based validation and business review.
+
+## Application Screenshots
+
+### Dashboard Overview
+
+![Dashboard Overview](screenshots/dashboard_overview.png)
+
+### Customer ID Search
+
+View individual customer profiles, historical email engagement and predicted email open probability for a selected campaign.
+
+![Customer Prediction](screenshots/customer_prediction.png)
+
+### Campaign-Based Customer Discovery
+
+Identify and rank customers based on their predicted likelihood of opening a selected campaign email.
+
+![Campaign Discovery](screenshots/campaign_discovery.png)

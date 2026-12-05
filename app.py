@@ -7,9 +7,9 @@ import pandas as pd
 import streamlit as st
 
 
-# --------------------------------------------------
+# ==================================================
 # 1. PROJECT PATHS AND SETTINGS
-# --------------------------------------------------
+# ==================================================
 
 PROJECT_DIR = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_DIR / "data" / "raw"
@@ -23,21 +23,24 @@ THRESHOLD = 0.50
 st.set_page_config(
     page_title="Email Marketing Campaign Success Prediction",
     page_icon="📧",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
 
-# --------------------------------------------------
-# 2. LOAD DATA
-# --------------------------------------------------
+# ==================================================
+# 2. LOAD DATA AND MODEL
+# ==================================================
 
 @st.cache_data
 def load_reference_data():
 
     customers = pd.read_csv(DATA_DIR / "customers.csv")
+
     engagement = pd.read_csv(
         DATA_DIR / "customer_email_engagement.csv"
     )
+
     campaigns = pd.read_csv(DATA_DIR / "campaigns.csv")
 
     return customers, engagement, campaigns
@@ -54,12 +57,170 @@ def load_model():
     return model, metadata
 
 
-st.title("📧 Email Marketing Campaign Success Prediction")
+# ==================================================
+# 3. PAGE NAVIGATION
+# ==================================================
+
+if "active_page" not in st.session_state:
+    st.session_state["active_page"] = "overview"
+
+
+def navigate_to(page):
+
+    st.session_state["active_page"] = page
+
+
+# ==================================================
+# 4. APPLICATION HEADER
+# ==================================================
+
+st.title("📧 Email Campaign Engagement Prediction")
 
 st.markdown(
-    "A simulated Southwest Airlines case study on customer engagement prediction and data-driven campaign targeting."
+    """
+    <div style="
+    width: 100%;
+    max-width: 1300px;
+    font-size: 16px;
+    line-height: 1.7;
+    text-align: justify;
+">
+        <p style="margin-bottom: 14px;">
+            This application predicts customer engagement with email 
+            marketing campaigns through a simulated Southwest Airlines 
+            (SWA) business case study. It uses customer profiles, 
+            historical email interactions and campaign characteristics 
+            to estimate the likelihood of a customer opening an email.
+        </p>
+        <p style="margin-bottom: 0;">
+            The application is designed to help SWA's marketing team 
+            analyse individual customer behaviour, predict email open 
+            probabilities for specific campaigns and identify customers 
+            who are most likely to engage. The objective is to improve 
+            audience targeting, reduce irrelevant email communication 
+            and support data-driven marketing decisions.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True
 )
 
+st.divider()
+
+
+# ==================================================
+# 5. DASHBOARD OVERVIEW - LANDING PAGE
+# ==================================================
+
+if st.session_state["active_page"] == "overview":
+
+    st.header("Dashboard Overview")
+
+    st.write(
+        "Select an analysis type to get started."
+    )
+
+    col1, col2 = st.columns([1, 1], gap="large")
+
+    # CUSTOMER ID SEARCH CARD
+
+    with col1:
+
+        with st.container(
+            border=True,
+            height=220,
+            vertical_alignment="distribute"
+        ):
+
+            st.header("👤 Customer ID Search")
+
+            st.write(
+                "Explore individual customer profiles, "
+                "historical email engagement and predicted "
+                "email open probability for a selected campaign."
+            )
+
+            st.button(
+                "Search Customer",
+                key="overview_customer",
+                type="primary",
+                width="stretch",
+                on_click=navigate_to,
+                args=("customer",)
+            )
+
+    # CAMPAIGN DISCOVERY CARD
+
+    with col2:
+
+        with st.container(
+            border=True,
+            height=220,
+            vertical_alignment="distribute"
+        ):
+
+            st.header("👥 Campaign-Based Customer Discovery")
+
+            st.write(
+                "Select an email campaign and identify customers "
+                "who are most likely to open it, supporting "
+                "targeted marketing decisions."
+            )
+
+            st.button(
+                "Explore Campaign",
+                key="overview_campaign",
+                type="primary",
+                width="stretch",
+                on_click=navigate_to,
+                args=("campaign",)
+            )
+
+    st.stop()
+
+
+# ==================================================
+# 6. HORIZONTAL FEATURE NAVIGATION
+# ==================================================
+
+nav1, nav2 = st.columns(2)
+
+with nav1:
+
+    st.button(
+        "Customer ID Search",
+        key="nav_customer",
+        type=(
+            "primary"
+            if st.session_state["active_page"] == "customer"
+            else "secondary"
+        ),
+        width="stretch",
+        on_click=navigate_to,
+        args=("customer",)
+    )
+
+with nav2:
+
+    st.button(
+        "Campaign-Based Customer Discovery",
+        key="nav_campaign",
+        type=(
+            "primary"
+            if st.session_state["active_page"] == "campaign"
+            else "secondary"
+        ),
+        width="stretch",
+        on_click=navigate_to,
+        args=("campaign",)
+    )
+
+st.divider()
+
+
+# ==================================================
+# 7. VERIFY AND LOAD TRAINED MODEL
+# ==================================================
 
 if not MODEL_PATH.exists() or not METADATA_PATH.exists():
 
@@ -75,12 +236,13 @@ if not MODEL_PATH.exists() or not METADATA_PATH.exists():
 
 
 customers, engagement, campaigns = load_reference_data()
+
 model, metadata = load_model()
 
 
-# --------------------------------------------------
-# 3. COMMON FUNCTIONS
-# --------------------------------------------------
+# ==================================================
+# 8. COMMON PREDICTION FUNCTIONS
+# ==================================================
 
 def create_feature_row(customer, history, campaign):
 
@@ -95,55 +257,81 @@ def create_feature_row(customer, history, campaign):
         "age": customer["age"],
         "gender": customer["gender"],
         "country": customer["country"],
-        "acquisition_channel": customer["acquisition_channel"],
+        "acquisition_channel":
+            customer["acquisition_channel"],
 
-        "rapid_rewards_member": customer["rapid_rewards_member"],
+        "rapid_rewards_member":
+            customer["rapid_rewards_member"],
+
         "rewards_tier": customer["rewards_tier"],
 
         "total_flights": customer["total_flights"],
         "total_spend": customer["total_spend"],
-        "average_ticket_value": customer["average_ticket_value"],
+        "average_ticket_value":
+            customer["average_ticket_value"],
 
-        "days_since_last_flight": customer["days_since_last_flight"],
-        "has_flown_before": customer["has_flown_before"],
+        "days_since_last_flight":
+            customer["days_since_last_flight"],
 
-        "previous_emails_sent": history["previous_emails_sent"],
+        "has_flown_before":
+            customer["has_flown_before"],
+
+        "previous_emails_sent":
+            history["previous_emails_sent"],
+
         "previous_promotional_emails_sent":
             history["previous_promotional_emails_sent"],
 
         "previous_ticket_booked_mails_sent":
             history["previous_ticket_booked_mails_sent"],
 
-        "previous_emails_opened": history["previous_emails_opened"],
-        "previous_emails_clicked": history["previous_emails_clicked"],
+        "previous_emails_opened":
+            history["previous_emails_opened"],
+
+        "previous_emails_clicked":
+            history["previous_emails_clicked"],
 
         "avg_time_spent_on_website":
             history["avg_time_spent_on_website"],
 
         "days_since_last_open": days_open,
+
         "days_since_last_click": days_click,
 
-        "campaigns_received_30d": history["campaigns_received_30d"],
-        "campaigns_received_90d": history["campaigns_received_90d"],
+        "campaigns_received_30d":
+            history["campaigns_received_30d"],
 
-        "preferred_device": history["preferred_device"],
+        "campaigns_received_90d":
+            history["campaigns_received_90d"],
 
-        "campaign_type": campaign["campaign_type"],
-        "email_category": campaign["email_category"],
-        "target_segment": campaign["target_segment"],
+        "preferred_device":
+            history["preferred_device"],
 
-        "no_previous_open_recorded": no_previous_open,
-        "no_previous_click_recorded": no_previous_click
+        "campaign_type":
+            campaign["campaign_type"],
+
+        "email_category":
+            campaign["email_category"],
+
+        "target_segment":
+            campaign["target_segment"],
+
+        "no_previous_open_recorded":
+            no_previous_open,
+
+        "no_previous_click_recorded":
+            no_previous_click
     }
 
     return input_row
 
 
+# Prepare input using the original training feature order.
+
 def prepare_model_input(rows):
 
     input_df = pd.DataFrame(rows)
 
-    # Keep exactly the feature order used during model training.
     input_df = input_df.reindex(
         columns=metadata["feature_columns"]
     )
@@ -151,15 +339,18 @@ def prepare_model_input(rows):
     return input_df
 
 
+# Predict email open probability.
+
 def get_open_probabilities(input_df):
 
     probabilities = model.predict_proba(input_df)
 
-    # Find the probability column corresponding to class 1.
     class_one_index = list(model.classes_).index(1)
 
     return probabilities[:, class_one_index]
 
+
+# Generate campaign labels for dropdown selection.
 
 def get_campaign_labels():
 
@@ -176,28 +367,22 @@ def get_campaign_labels():
 campaign_labels = get_campaign_labels()
 
 
-# --------------------------------------------------
-# 4. TWO MAIN FEATURES
-# --------------------------------------------------
-
-tab1, tab2 = st.tabs([
-    "Customer ID Search",
-    "Campaign-Based Customer Discovery"
-])
-
-
 # ==================================================
-# FEATURE 1: CUSTOMER ID SEARCH
+# 9. FEATURE 1 - CUSTOMER ID SEARCH
 # ==================================================
 
-with tab1:
+if st.session_state["active_page"] == "customer":
 
-    st.header("1. Customer ID Search")
+    st.header("Customer ID Search")
 
     st.write(
         "Enter a Customer ID to retrieve the customer's "
         "profile and historical email engagement."
     )
+
+    # --------------------------------------------------
+    # CUSTOMER SEARCH
+    # --------------------------------------------------
 
     customer_id_value = st.number_input(
         "Enter Customer ID",
@@ -207,7 +392,10 @@ with tab1:
         step=1
     )
 
-    if st.button("Search Customer", key="search_customer"):
+    if st.button(
+        "Search Customer",
+        key="search_customer"
+    ):
 
         selected_customer = customers.loc[
             customers["customer_id"] == int(customer_id_value)
@@ -219,17 +407,23 @@ with tab1:
 
         if selected_customer.empty:
 
-            st.session_state.pop("selected_customer_id", None)
+            st.session_state.pop(
+                "selected_customer_id", None
+            )
 
-            st.error("Customer ID not found. Please check the ID.")
+            st.error(
+                "Customer ID not found. Please check the ID."
+            )
 
         elif selected_engagement.empty:
 
-            st.session_state.pop("selected_customer_id", None)
+            st.session_state.pop(
+                "selected_customer_id", None
+            )
 
             st.error(
-                "No historical email engagement record found "
-                "for this customer."
+                "No historical email engagement record "
+                "found for this customer."
             )
 
         else:
@@ -242,9 +436,15 @@ with tab1:
                 f"Customer {int(customer_id_value)} found!"
             )
 
+    # --------------------------------------------------
+    # CUSTOMER INFORMATION
+    # --------------------------------------------------
+
     if "selected_customer_id" in st.session_state:
 
-        customer_id = st.session_state["selected_customer_id"]
+        customer_id = st.session_state[
+            "selected_customer_id"
+        ]
 
         customer = customers.loc[
             customers["customer_id"] == customer_id
@@ -260,9 +460,15 @@ with tab1:
 
         col1, col2, col3, col4 = st.columns(4)
 
-        col1.metric("Customer ID", str(customer_id))
+        col1.metric(
+            "Customer ID",
+            str(customer_id)
+        )
 
-        col2.metric("Age", int(customer["age"]))
+        col2.metric(
+            "Age",
+            int(customer["age"])
+        )
 
         col3.metric(
             "Total Flights",
@@ -274,7 +480,14 @@ with tab1:
             f"${customer['total_spend']:,.2f}"
         )
 
-        with st.expander("View Customer Profile", expanded=True):
+        # --------------------------------------------------
+        # CUSTOMER PROFILE AND ENGAGEMENT HISTORY
+        # --------------------------------------------------
+
+        with st.expander(
+            "View Customer Profile",
+            expanded=True
+        ):
 
             left, right = st.columns(2)
 
@@ -282,8 +495,13 @@ with tab1:
 
                 st.write("**Customer Profile**")
 
-                st.write(f"Gender: {customer['gender']}")
-                st.write(f"Country: {customer['country']}")
+                st.write(
+                    f"Gender: {customer['gender']}"
+                )
+
+                st.write(
+                    f"Country: {customer['country']}"
+                )
 
                 st.write(
                     f"Acquisition Channel: "
@@ -333,7 +551,8 @@ with tab1:
                 )
 
                 st.write(
-                    f"Preferred Device: {history['preferred_device']}"
+                    f"Preferred Device: "
+                    f"{history['preferred_device']}"
                 )
 
                 st.write(
@@ -346,9 +565,9 @@ with tab1:
                     f"{int(history['campaigns_received_90d'])}"
                 )
 
-        # ------------------------------------------
+        # --------------------------------------------------
         # CAMPAIGN SELECTION
-        # ------------------------------------------
+        # --------------------------------------------------
 
         st.divider()
 
@@ -360,13 +579,17 @@ with tab1:
             key="individual_campaign"
         )
 
-        campaign_id = campaign_labels[selected_campaign_label]
+        campaign_id = campaign_labels[
+            selected_campaign_label
+        ]
 
         campaign = campaigns.loc[
             campaigns["campaign_id"] == campaign_id
         ].iloc[0]
 
-        campaign_col1, campaign_col2, campaign_col3 = st.columns(3)
+        campaign_col1, campaign_col2, campaign_col3 = (
+            st.columns(3)
+        )
 
         campaign_col1.metric(
             "Campaign Type",
@@ -383,9 +606,9 @@ with tab1:
             str(campaign["target_segment"])
         )
 
-        # ------------------------------------------
-        # PREDICTION
-        # ------------------------------------------
+        # --------------------------------------------------
+        # INDIVIDUAL CUSTOMER PREDICTION
+        # --------------------------------------------------
 
         if st.button(
             "Predict Email Open Likelihood",
@@ -399,7 +622,9 @@ with tab1:
                 campaign
             )
 
-            input_df = prepare_model_input([input_row])
+            input_df = prepare_model_input(
+                [input_row]
+            )
 
             probability = float(
                 get_open_probabilities(input_df)[0]
@@ -436,8 +661,8 @@ with tab1:
 
             st.caption(
                 "Classification threshold: 50%. "
-                "The probability is a model estimate, not a guarantee "
-                "of future customer behavior."
+                "The probability is a model estimate, "
+                "not a guarantee of future customer behavior."
             )
 
     else:
@@ -449,22 +674,26 @@ with tab1:
 
 
 # ==================================================
-# FEATURE 2: CAMPAIGN-BASED CUSTOMER DISCOVERY
+# 10. FEATURE 2 - CAMPAIGN-BASED CUSTOMER DISCOVERY
 # ==================================================
 
-with tab2:
+if st.session_state["active_page"] == "campaign":
 
-    st.header("2. Campaign-Based Customer Discovery")
+    st.header("Campaign-Based Customer Discovery")
 
     st.write(
-        "Select a campaign to identify customers predicted "
-        "to be likely to open its email."
+        "Select a campaign to identify customers "
+        "predicted to be likely to open its email."
     )
 
     st.info(
-        "Customers with a predicted open probability of 50% "
-        "or higher are classified as likely to open."
+        "Customers with a predicted open probability "
+        "of 50% or higher are classified as likely to open."
     )
+
+    # --------------------------------------------------
+    # SELECT CAMPAIGN
+    # --------------------------------------------------
 
     selected_discovery_label = st.selectbox(
         "Select Campaign",
@@ -497,13 +726,18 @@ with tab2:
         str(discovery_campaign["target_segment"])
     )
 
+    # --------------------------------------------------
+    # PREDICT CUSTOMER ENGAGEMENT
+    # --------------------------------------------------
+
     if st.button(
         "Find Likely-to-Open Customers",
         type="primary",
         key="find_likely_customers"
     ):
 
-        # Combine customer profile and engagement history.
+        # Combine customer profiles and engagement history.
+
         all_customers = customers.merge(
             engagement,
             on="customer_id",
@@ -512,15 +746,18 @@ with tab2:
         )
 
         # Create one prediction input for each customer.
+
         prediction_rows = []
 
         for _, row in all_customers.iterrows():
 
-            customer_data = row[customers.columns]
+            customer_data = row[
+                customers.columns
+            ]
 
-            engagement_data = row[engagement.columns.drop(
-                "customer_id"
-            )]
+            engagement_data = row[
+                engagement.columns.drop("customer_id")
+            ]
 
             feature_row = create_feature_row(
                 customer_data,
@@ -530,15 +767,20 @@ with tab2:
 
             prediction_rows.append(feature_row)
 
-        # Prepare all customer inputs.
-        all_input_df = prepare_model_input(prediction_rows)
+        # Prepare model input.
+
+        all_input_df = prepare_model_input(
+            prediction_rows
+        )
 
         # Predict open probabilities for all customers.
+
         all_probabilities = get_open_probabilities(
             all_input_df
         )
 
         # Build results table.
+
         results = all_customers[
             [
                 "customer_id",
@@ -551,7 +793,9 @@ with tab2:
             ]
         ].copy()
 
-        results["predicted_open_probability"] = all_probabilities
+        results["predicted_open_probability"] = (
+            all_probabilities
+        )
 
         results["prediction"] = (
             results["predicted_open_probability"] >= THRESHOLD
@@ -560,35 +804,56 @@ with tab2:
             False: "Less Likely to Open"
         })
 
-        # Filter customers at or above 50%.
+        # Filter customers with probability of 50% or higher.
+
         likely_customers = results[
             results["predicted_open_probability"] >= THRESHOLD
         ].copy()
 
-        # Sort highest probability first.
+        # Sort customers by highest open probability.
+
         likely_customers = likely_customers.sort_values(
             by="predicted_open_probability",
             ascending=False
         )
 
-        # Display results.
-        st.session_state["campaign_results"] = likely_customers
-        st.session_state["campaign_total_customers"] = len(results)
-        st.session_state["campaign_id_for_results"] = discovery_campaign_id
+        # Store campaign prediction results.
 
-    # Show stored results after button click.
+        st.session_state["campaign_results"] = (
+            likely_customers
+        )
+
+        st.session_state["campaign_total_customers"] = (
+            len(results)
+        )
+
+        st.session_state["campaign_id_for_results"] = (
+            discovery_campaign_id
+        )
+
+    # --------------------------------------------------
+    # CAMPAIGN PREDICTION SUMMARY
+    # --------------------------------------------------
+
     if (
         "campaign_results" in st.session_state
-        and st.session_state["campaign_id_for_results"] == discovery_campaign_id
+        and st.session_state["campaign_id_for_results"]
+        == discovery_campaign_id
     ):
 
-        likely_customers = st.session_state["campaign_results"]
+        likely_customers = st.session_state[
+            "campaign_results"
+        ]
 
-        total_customers = st.session_state["campaign_total_customers"]
+        total_customers = st.session_state[
+            "campaign_total_customers"
+        ]
 
         likely_count = len(likely_customers)
 
-        not_likely_count = total_customers - likely_count
+        not_likely_count = (
+            total_customers - likely_count
+        )
 
         st.divider()
 
@@ -618,6 +883,10 @@ with tab2:
                 f"{(likely_count / total_customers) * 100:.1f}%"
             )
 
+        # --------------------------------------------------
+        # LIKELY-TO-OPEN CUSTOMERS
+        # --------------------------------------------------
+
         st.divider()
 
         st.subheader("Likely-to-Open Customer List")
@@ -643,7 +912,10 @@ with tab2:
                 hide_index=True
             )
 
-            # Download results.
+            # --------------------------------------------------
+            # DOWNLOAD CUSTOMER RESULTS
+            # --------------------------------------------------
+
             csv_data = likely_customers.to_csv(
                 index=False
             ).encode("utf-8")
@@ -658,9 +930,26 @@ with tab2:
         else:
 
             st.warning(
-                "No customers met the 50% predicted open probability threshold."
+                "No customers met the 50% predicted "
+                "open probability threshold."
             )
 
         st.caption(
-            "These are model predictions for the selected campaign. "
+            "These are model predictions for the "
+            "selected campaign."
         )
+
+
+# ==================================================
+# 11. BACK TO DASHBOARD OVERVIEW
+# ==================================================
+
+st.divider()
+
+st.button(
+    "← Back to Dashboard Overview",
+    key="back_to_overview",
+    on_click=navigate_to,
+    args=("overview",)
+)
+
